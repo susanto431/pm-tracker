@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String        @id @default(cuid())
+  email         String        @unique
+  name          String?
+  createdAt     DateTime      @default(now())
+  magicTokens   MagicToken[]
+  customTasks   CustomTask[]
+  dailyChecks   DailyCheck[]
+  taskTemplates TaskTemplate[]
+
+  @@map("users")
+}
+
+model MagicToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("magic_tokens")
+}
+
+model TaskTemplate {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String
+  time      String
+  name      String
+  desc      String?
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("task_templates")
+}
+
+model CustomTask {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String
+  time      String
+  name      String
+  desc      String?
+  createdAt DateTime @default(now())
+
+  @@map("custom_tasks")
+}
+
+model DailyCheck {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      String
+  taskId    String
+  done      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, date, taskId])
+  @@map("daily_checks")
+}

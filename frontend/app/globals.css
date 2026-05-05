@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --pm: #534AB7;
+  --ba: #0F6E56;
+  --sh: #993C1D;
+}
+
+body {
+  background: #f5f5f0;
+  color: #2c2c2a;
+}
